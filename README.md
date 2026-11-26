@@ -1,4 +1,3 @@
-
 Learning GPU efficiency from scratch on a free Colab T4 (70 W).
 Goal: understand what limits tokens per joule, as groundwork for building an efficient AI inference stack.
 
