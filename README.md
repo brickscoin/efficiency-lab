@@ -1,2 +1,56 @@
 # efficiency-lab
 GPU efficiency experiments on a free Colab T4: kernels, precision, batching, tokens per joule
+# efficiency-lab
+
+Learning GPU efficiency from scratch on a free Colab T4 (70 W).
+Goal: understand what limits tokens per joule, as groundwork for building an efficient AI inference stack.
+
+All numbers are from single runs on one T4. Run-to-run variation is about 15-30%, so trust big ratios, not small gaps.
+
+## 1. Matrix multiply (N=2048, FP32, Numba CUDA)
+| Kernel | GFLOPS |
+|---|---|
+| Naive | 98 |
+| Shared-memory tiled | 144 |
+| Coalesced access | 387 |
+| Register tiled (4 outputs/thread) | 634 |
+| PyTorch / cuBLAS | 2,826 |
+
+Lesson: same GPU, 29x gap from memory access patterns and tuning alone.
+
+## 2. Precision (PyTorch matmul, N=4096, T4 at 70 W)
+| Precision | GFLOPS | GFLOPS/W |
+|---|---|---|
+| FP32 | 3,960 | 57 |
+| FP16 (Tensor Cores) | 21,802 | 313 |
+
+## 3. LLM inference (Qwen2.5-1.5B, batch 1)
+| Format | tok/s | W | tok/J | Weights |
+|---|---|---|---|---|
+| FP16 | 25.8 | 60 | 0.43 | 3.09 GB |
+| INT8 (bitsandbytes) | 6.0 | 34 | 0.18 | 1.79 GB |
+| INT4 (bitsandbytes) | 18.8 | 39 | 0.48 | 1.22 GB |
+
+Lesson: smaller weights did not give speed. The kernels matter as much as the format.
+
+## 4. Batching (FP16)
+| Batch | tok/s | W | tok/J |
+|---|---|---|---|
+| 1 | 29 | 60 | 0.48 |
+| 8 | 237 | 63 | 3.73 |
+| 32 | 760 | 65 | 11.77 |
+| 64 | 1,090 | 56 | 19.59 |
+| 128 | 2,499 | 68 | 36.93 |
+| 256 | 3,648 | 68 | 53.70 |
+| 512 | 3,906 | 67 | 58.04 |
+
+(An earlier batch-64 run gave 1,618 tok/s and 23.9 tok/J.)
+Lesson: keeping the chip busy gave about 120x better tokens/joule. Scaling flattens near the 70 W power limit.
+
+## Caveats
+- Short prompts (~80 tokens). Long contexts will stress memory capacity differently.
+- Power is sampled via nvidia-smi, GPU only.
+- Not comparable to datacenter numbers (different model, precision, system).
+
+## Next
+Systolic array simulation to measure data movement vs compute energy.
