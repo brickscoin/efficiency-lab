@@ -1,6 +1,3 @@
-# efficiency-lab
-GPU efficiency experiments on a free Colab T4: kernels, precision, batching, tokens per joule
-# efficiency-lab
 
 Learning GPU efficiency from scratch on a free Colab T4 (70 W).
 Goal: understand what limits tokens per joule, as groundwork for building an efficient AI inference stack.
