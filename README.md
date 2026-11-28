@@ -68,3 +68,15 @@ Caveats:
 - The model assumes ideal reuse and ignores leakage, control logic and bandwidth limits.
 
 Lesson: moving data costs far more than computing on it, so reuse and on-chip memory matter most.
+## 6. Verilog systolic array and synthesis
+A parameterized NxN INT8 systolic array in Verilog (iverilog), checked against a reference matmul in a testbench: N=2, 4, 8 all pass. Synthesized with Yosys to generic gates:
+
+| Array | Cells | Flip-flops | Cells per PE |
+|---|---|---|---|
+| 2x2 | 2,316 | 96 | 579 |
+| 4x4 | 9,322 | 448 | 583 |
+| 8x8 | 37,449 | 1,920 | 585 |
+
+Cell count grows with N squared, since each PE is a fixed size. Flip-flops are about 5% of cells, the rest is combinational logic.
+
+Caveats: this is a generic-gate count, not chip area (no process library, no timing, no SRAM or control). Simulation checks function only.
