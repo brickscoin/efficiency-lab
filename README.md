@@ -50,3 +50,21 @@ Lesson: keeping the chip busy gave about 120x better tokens/joule. Scaling flatt
 
 ## Next
 Systolic array simulation to measure data movement vs compute energy.
+## 5. Data movement vs compute (energy model, not a measurement)
+A systolic array was simulated in Python to check the dataflow is correct (8x8, matches numpy). Energy is then estimated with a simple formula, so this is a model, not a measurement. Per-operation energies are approximate figures from memory of published 45 nm-era estimates and will differ on modern nodes. Trust the ratios, not the absolute values.
+
+Setup: 1024x1024 INT8 matmul, 128x128 array.
+
+| Design | Energy |
+|---|---|
+| Every MAC reads from DRAM | 343.8 mJ |
+| Every MAC reads from SRAM | 27.1 mJ |
+| Systolic array | 1.07 mJ |
+
+Compute alone is 0.25 mJ, so data movement is about 77% of the systolic design's energy. About half of the total is just loading the three matrices from DRAM once.
+
+Caveats:
+- The DRAM-per-MAC case is a strawman. The fairer comparison is SRAM-only (about 27x).
+- The model assumes ideal reuse and ignores leakage, control logic and bandwidth limits.
+
+Lesson: moving data costs far more than computing on it, so reuse and on-chip memory matter most.
