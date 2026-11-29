@@ -94,3 +94,14 @@ The same parameterized array was synthesized with different operand and accumula
 INT4 shrinks the MAC array by roughly 3-4x, but the wider accumulator it needs gives some of that back (+37% from acc8 to acc16).
 
 Caveats: generic cell count, not area or power. The INT8 acc16 baseline can overflow in the worst case (a fairer baseline is INT8 acc32, about 3.4x larger than INT4 acc16). INT4 acc8 can also overflow in the worst case; the testbench values are small and do not expose it.
+## 8. Precision vs energy (model, not a measurement)
+The Day 8 energy model was extended with operand width. MAC energy is scaled by the Yosys cell ratio from section 7, and bytes moved scale with the operand size. 1024x1024 matmul, 128x128 array.
+
+| DRAM energy | INT16 | INT8 | INT4 |
+|---|---|---|---|
+| 160 pJ/byte | 2.39 mJ (69% movement) | 1.07 mJ (77%) | 0.48 mJ (85%) |
+| 40 pJ/byte | 1.63 mJ (54%) | 0.69 mJ (64%) | 0.29 mJ (75%) |
+
+INT4 makes the MAC array about 3.4x smaller than INT8, but total energy only falls about 2.2x, because data movement dominates and only halves. Movement's share of energy grows as precision drops.
+
+Caveats: MAC energy scaled by cell count is a crude proxy (ignores switching activity). Assumes perfectly packed 4-bit data and the same width for outputs. Accuracy loss from INT4 is not measured, so the saving is not free. Per-operation energies are approximate literature-style figures, trust ratios, not absolute values.
