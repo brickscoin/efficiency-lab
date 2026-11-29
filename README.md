@@ -80,3 +80,17 @@ A parameterized NxN INT8 systolic array in Verilog (iverilog), checked against a
 Cell count grows with N squared, since each PE is a fixed size. Flip-flops are about 5% of cells, the rest is combinational logic.
 
 Caveats: this is a generic-gate count, not chip area (no process library, no timing, no SRAM or control). Simulation checks function only.
+## 7. Precision in hardware (Yosys, N=4 systolic array)
+The same parameterized array was synthesized with different operand and accumulator widths (generic gates). Simulation passes for 16, 8 and 4-bit operands.
+
+| Config | Cells | Flip-flops | vs INT8 acc16 |
+|---|---|---|---|
+| INT16, acc32 | 34,143 | 896 | 3.66x |
+| INT8, acc16 | 9,322 | 448 | 1.00x |
+| INT8, acc32 | 11,315 | 704 | 1.21x |
+| INT4, acc8 | 2,443 | 224 | 0.26x |
+| INT4, acc16 | 3,358 | 352 | 0.36x |
+
+INT4 shrinks the MAC array by roughly 3-4x, but the wider accumulator it needs gives some of that back (+37% from acc8 to acc16).
+
+Caveats: generic cell count, not area or power. The INT8 acc16 baseline can overflow in the worst case (a fairer baseline is INT8 acc32, about 3.4x larger than INT4 acc16). INT4 acc8 can also overflow in the worst case; the testbench values are small and do not expose it.
