@@ -1,3 +1,11 @@
+## Measured vs modeled
+| Part | Status |
+|---|---|
+| CUDA matmul kernels, FP16 vs FP32 matmul, LLM precision and batching | Measured on a Colab T4 (single runs, 15-30% noise) |
+| Systolic array in Verilog | Simulated (functional checks pass), not built in hardware |
+| Yosys cell counts | Synthesized to generic gates, not real chip area |
+| Energy and precision tables | Model with approximate constants, not a measurement |
+| INT4 accuracy | Not measured yet |
 Learning GPU efficiency from scratch on a free Colab T4 (70 W).
 Goal: understand what limits tokens per joule, as groundwork for building an efficient AI inference stack.
 
