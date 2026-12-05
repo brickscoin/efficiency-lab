@@ -113,3 +113,15 @@ The Day 8 energy model was extended with operand width. MAC energy is scaled by 
 INT4 makes the MAC array about 3.4x smaller than INT8, but total energy only falls about 2.2x, because data movement dominates and only halves. Movement's share of energy grows as precision drops.
 
 Caveats: MAC energy scaled by cell count is a crude proxy (ignores switching activity). Assumes perfectly packed 4-bit data and the same width for outputs. Accuracy loss from INT4 is not measured, so the saving is not free. Per-operation energies are approximate literature-style figures, trust ratios, not absolute values.
+## 9. Accuracy of INT8 and INT4 (perplexity)
+Qwen2.5-1.5B-Instruct on the first 40,960 tokens of the wikitext-2 test set, 512-token context, bitsandbytes on a Colab T4. Lower is better.
+
+| Format | Perplexity | vs FP16 |
+|---|---|---|
+| FP16 | 12.63 | - |
+| INT8 | 12.73 | +0.8% |
+| INT4 (NF4) | 13.78 | +9.1% |
+
+INT8 is nearly free in this test. INT4 costs about 9% in perplexity, so the energy saving in section 8 is not free.
+
+Caveats: perplexity is a rough proxy and says nothing about chat, reasoning or coding quality. One small model, one dataset, short context. NF4 is a smarter 4-bit format than the plain integer INT4 in the Verilog design, so plain INT4 would likely be worse. Larger models usually lose less when quantized.
